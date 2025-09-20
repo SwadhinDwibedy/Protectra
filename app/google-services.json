@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "212593667710",
+    "project_id": "yodharaksha",
+    "storage_bucket": "yodharaksha.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212593667710:android:320cb44cd1d1872a63b22f",
+        "android_client_info": {
+          "package_name": "com.example.yodharaksha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCj5xz1lzXdRam3Eu1zmC6oV8qZFY_m0Jc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
