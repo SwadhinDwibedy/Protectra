@@ -1,36 +1,51 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 // 🔹 Replace with YOUR Firebase config
 const firebaseConfig = {
-  apiKey: "AIzaSyA9-ExampleKey",
-  authDomain: "soldier-health-93edc.firebaseapp.com",
-  databaseURL: "https://soldier-health-93edc-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "soldier-health-93edc",
-  storageBucket: "soldier-health-93edc.appspot.com",
-  messagingSenderId: "586128462860",
-  appId: "1:586128462860:web:42712d5a35a5347c74ca29"
+  apiKey: "AIzaSyArwg1WTCs4H-vty4pDyz4okovtEqXxtV0",
+  authDomain: "yodharaksha.firebaseapp.com",
+  databaseURL: "https://yodharaksha-default-rtdb.firebaseio.com",
+  projectId: "yodharaksha",
+  storageBucket: "yodharaksha.firebasestorage.app",
+  messagingSenderId: "212593667710",
+  appId: "1:212593667710:web:ca2f145f2ac73d2363b22f",
+  measurementId: "G-JMD6DH1LWW"
 };
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-const dataRef = ref(db, "soldier2");
+const auth = getAuth(app);
 
-// Elements
-const tempValue = document.getElementById("tempValue");
-const tempStatus = document.getElementById("tempStatus");
-const heartValue = document.getElementById("heartValue");
-const heartStatus = document.getElementById("heartStatus");
-const oxygenValue = document.getElementById("oxygenValue");
-const oxygenStatus = document.getElementById("oxygenStatus");
-const pressureValue = document.getElementById("pressureValue");
-const pressureStatus = document.getElementById("pressureStatus");
-const lastUpdated = document.getElementById("lastUpdated");
-const pulseValue = document.getElementById("pulseValue");
-const pulseStatus = document.getElementById("pulseStatus");
-const ecgValue = document.getElementById("ecgValue");
-const ecgStatus = document.getElementById("ecgStatus");
 
+
+const soldierRef = ref(db, "saftey");
+
+onValue(soldierRef, (snapshot) => {
+  if (snapshot.exists()) {
+    const data = snapshot.val();
+    console.log("Fetched Data:", data);
+
+    // Update your dashboard
+    document.getElementById("tempValue").innerText = data.bodyTemp + " °C";
+    document.getElementById("heartValue").innerText = data.heartRate + " BPM";
+    document.getElementById("oxygenValue").innerText = data.oxygen + " %";
+    document.getElementById("pulseValue").innerText = data.pulse + " BPM";
+    document.getElementById("ecgValue").innerText = data.ecg;
+    document.getElementById("pressureValue").innerText = data.bloodPressure;
+
+    // Status check
+    document.getElementById("tempStatus").innerText =
+      data.bodyTemp > 37.5 ? "⚠️ High Fever" : "✅ Normal";
+
+    // Last updated time
+    document.getElementById("lastUpdated").innerText = new Date().toLocaleTimeString();
+  } else {
+    console.log("No data available at 'saftey'");
+  }
+});
+// ✅ Body Map
 fetch("bodymap.json")
   .then(response => response.json())
   .then(data => {
@@ -52,9 +67,7 @@ fetch("bodymap.json")
     });
   });
 
-// Google Map
-
-
+// ✅ Google Map
 let map, marker;
 
 window.initMap = function(lat = 20.223325, lng = 85.774675) {
@@ -69,7 +82,7 @@ window.initMap = function(lat = 20.223325, lng = 85.774675) {
   });
 };
 
-// Status functions
+// ✅ Status Functions
 function getTempStatus(t) {
   if (t < 36.1 || t > 37.5) return {text: "Danger", cls:"danger"};
   if (t < 36.5 || t > 37.0) return {text: "Warning", cls:"warning"};
@@ -135,18 +148,22 @@ onValue(dataRef, (snapshot) => {
     pressureStatus.className = "status " + ps.cls;
   }
 
-    if (data.pulseRate) {
+  // Pulse Rate
+  if (data.pulseRate) {
     pulseValue.textContent = data.pulseRate + " BPM";
     const ps = getPulseStatus(data.pulseRate);
     pulseStatus.textContent = ps.text;
     pulseStatus.className = "status " + ps.cls;
   }
+
+  // ECG
   if (data.ecg) {
     ecgValue.textContent = data.ecg + " mV";
     const es = getECGStatus(data.ecg);
     ecgStatus.textContent = es.text;
     ecgStatus.className = "status " + es.cls;
   }
+
   // ✅ Live Location
   if (data.location) {
     const lat = data.location.latitude;
@@ -163,3 +180,22 @@ onValue(dataRef, (snapshot) => {
   // Last Updated
   lastUpdated.textContent = new Date().toLocaleTimeString();
 });
+
+// ---------------- AUTH STATE CHECK ---------------- //
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "login.html"; 
+  } else {
+    console.log("Logged in as:", user.email);
+  }
+});
+
+// ✅ Logout Button (must exist in HTML)
+const logoutBtn = document.getElementById("logoutBtn");
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", () => {
+    signOut(auth).then(() => {
+      window.location.href = "login.html";
+    });
+  });
+}

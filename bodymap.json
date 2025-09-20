@@ -1,8 +1,8 @@
 {
   "image": "Soldier.png",
   "hotspots": [
-    { "id": "head", "x": 50, "y": 10, "label": "Head Sensor" },
-    { "id": "left-arm", "x": 30, "y": 40, "label": "Left Arm Sensor" },
+    { "id": "head", "x": 60, "y": 15, "label": "Head Sensor" },
+    { "id": "left-arm", "x": 40, "y": 50, "label": "Left Arm Sensor" },
     { "id": "right-arm", "x": 70, "y": 40, "label": "Right Arm Sensor" },
     { "id": "chest", "x": 50, "y": 55, "label": "Chest Sensor" },
     { "id": "left-leg", "x": 40, "y": 80, "label": "Left Leg Sensor" },
